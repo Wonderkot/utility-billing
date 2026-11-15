@@ -76,7 +76,6 @@ def cfg() -> Config:
         "MAIL_FROM": "user@yandex.ru",
         "REPORT_TO": "report@ya.ru",
         "ALERT_TO": "alert@ya.ru",
-        "GOOGLE_SA_FILE": "/dev/null",
         "GSHEET_ID": "sheet",
         "UK_ACCOUNT": ACCOUNT,
     })

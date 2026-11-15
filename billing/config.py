@@ -38,7 +38,7 @@ class Config:
         env = dict(os.environ if env is None else env)
         required = [
             "MAIL_USER", "MAIL_APP_PASSWORD", "MAIL_FROM", "REPORT_TO",
-            "GOOGLE_SA_FILE", "GSHEET_ID", "UK_ACCOUNT",
+            "GSHEET_ID", "UK_ACCOUNT",
         ]
         missing = [name for name in required if not env.get(name)]
         if missing:
@@ -55,7 +55,7 @@ class Config:
             mail_from=env["MAIL_FROM"],
             report_to=report_to,
             alert_to=env.get("ALERT_TO") or report_to,
-            google_sa_file=env["GOOGLE_SA_FILE"],
+            google_sa_file=env.get("GOOGLE_SA_FILE", "/secrets/sa.json"),
             gsheet_id=env["GSHEET_ID"],
             gsheet_worksheet=env.get("GSHEET_WORKSHEET", "Коммуналка"),
             gsheet_summary_worksheet=env.get("GSHEET_SUMMARY_WORKSHEET", "Итоги"),

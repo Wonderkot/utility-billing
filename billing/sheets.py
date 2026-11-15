@@ -24,6 +24,31 @@ def _number(value: Decimal) -> float:
     return float(value.quantize(Decimal("0.01")))
 
 
+# Локали, где в числах десятичная точка — в формулах там разделитель аргументов «,».
+# В остальных (ru_RU, de_DE, ...) десятичная запятая, и аргументы разделяются «;».
+_COMMA_ARGUMENT_LOCALES = ("en", "ja", "zh", "ko", "th", "he", "iw", "hi", "ms", "fil", "tl")
+
+
+def argument_separator(locale: str | None) -> str:
+    language = (locale or "en").split("_")[0].lower()
+    return "," if language in _COMMA_ARGUMENT_LOCALES else ";"
+
+
+def summary_values(data_sheet: str, year: int, sep: str) -> list[list]:
+    data = f"'{data_sheet}'"
+    by_year = f'{data}!A:A{sep}B1&"-*"'
+    return [
+        ["Год", year],
+        ["", ""],
+        ["Выставлено", f"=SUMIFS({data}!J:J{sep}{by_year})"],
+        ["Оплачено", f"=SUMIFS({data}!J:J{sep}{by_year}{sep}{data}!M:M{sep}TRUE)"],
+        ["Не оплачено", "=B3-B4"],
+        ["", ""],
+        ["Коммуналка (со знаком)", f"=SUMIFS({data}!H:H{sep}{by_year})"],
+        ["Интернет", f"=SUMIFS({data}!I:I{sep}{by_year})"],
+    ]
+
+
 def row_values(calc: Calculation, calculated_at: datetime) -> list:
     return [
         calc.invoice_month.key(),
@@ -55,7 +80,8 @@ class SheetsWriter:
             self._ws = self._spreadsheet.worksheet(self._worksheet_name)
         except self._gspread.exceptions.WorksheetNotFound:
             self._ws = self._create_data_sheet()
-            self._create_summary_sheet()
+        # Лист итогов пересоздаётся, если его удалили (например, чтобы обновить формулы).
+        self._create_summary_sheet()
         return self._ws
 
     def _create_data_sheet(self):
@@ -85,19 +111,8 @@ class SheetsWriter:
             pass
         log.info("Создаю лист %s", self._summary_name)
         ws = self._spreadsheet.add_worksheet(title=self._summary_name, rows=20, cols=2)
-        data = f"'{self._worksheet_name}'"
-        year = f'B1&"-*"'
         ws.update(
-            values=[
-                ["Год", datetime.now().year],
-                ["", ""],
-                ["Выставлено", f"=SUMIFS({data}!J:J,{data}!A:A,{year})"],
-                ["Оплачено", f"=SUMIFS({data}!J:J,{data}!A:A,{year},{data}!M:M,TRUE)"],
-                ["Не оплачено", "=B3-B4"],
-                ["", ""],
-                ["Коммуналка (со знаком)", f"=SUMIFS({data}!H:H,{data}!A:A,{year})"],
-                ["Интернет", f"=SUMIFS({data}!I:I,{data}!A:A,{year})"],
-            ],
+            values=summary_values(self._worksheet_name, datetime.now().year, argument_separator(self._spreadsheet.locale)),
             range_name="A1",
             value_input_option="USER_ENTERED",
         )

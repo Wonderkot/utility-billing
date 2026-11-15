@@ -35,6 +35,15 @@ python main.py --backfill 2026    # все месяцы года, одно св�
 python main.py --dry-run ...      # без записи в таблицу, письмо — в консоль
 ```
 
+Локальная проверка на любом компьютере с Docker (`billing.env` — копия `.env.example` с паролем приложения):
+
+```bash
+docker run --rm -it --platform linux/amd64 --env-file billing.env \
+  ghcr.io/wonderkot/utility-billing:latest \
+  python main.py --period 2026-11 --dry-run
+# без --dry-run добавить: -v /путь/к/sa.json:/secrets/sa.json:ro
+```
+
 В контейнере (Portainer → контейнер → Console, или `docker exec`):
 
 ```bash

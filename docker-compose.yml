@@ -1,0 +1,32 @@
+# Стек для Portainer. Переменные задаются в Portainer (Environment variables) по образцу .env.example.
+services:
+  utility-billing:
+    image: ghcr.io/wonderkot/utility-billing:latest
+    container_name: utility-billing
+    restart: unless-stopped
+    environment:
+      TZ: ${TZ:-Europe/Samara}
+      CRON_SCHEDULE: ${CRON_SCHEDULE:-0 9 15 * *}
+      IMAP_HOST: ${IMAP_HOST:-imap.yandex.ru}
+      IMAP_PORT: ${IMAP_PORT:-993}
+      IMAP_FOLDERS: ${IMAP_FOLDERS:-INBOX}
+      SMTP_HOST: ${SMTP_HOST:-smtp.yandex.ru}
+      SMTP_PORT: ${SMTP_PORT:-465}
+      MAIL_USER: ${MAIL_USER}
+      MAIL_APP_PASSWORD: ${MAIL_APP_PASSWORD}
+      MAIL_FROM: ${MAIL_FROM}
+      REPORT_TO: ${REPORT_TO}
+      ALERT_TO: ${ALERT_TO}
+      GOOGLE_SA_FILE: /secrets/sa.json
+      GSHEET_ID: ${GSHEET_ID}
+      GSHEET_WORKSHEET: ${GSHEET_WORKSHEET:-Коммуналка}
+      GSHEET_SUMMARY_WORKSHEET: ${GSHEET_SUMMARY_WORKSHEET:-Итоги}
+      UK_SENDERS: ${UK_SENDERS:-ric018.ru,platezhkaric018@mail.ru}
+      UK_ACCOUNT: ${UK_ACCOUNT}
+      INTERNET_SENDERS: ${INTERNET_SENDERS:-saby.ru}
+      INTERNET_SELLER_INN: ${INTERNET_SELLER_INN:-1831135633}
+      INTERNET_MAX_AMOUNT: ${INTERNET_MAX_AMOUNT:-5000}
+    volumes:
+      - ${GOOGLE_SA_HOST_PATH:-/opt/utility-billing/sa.json}:/secrets/sa.json:ro
+    labels:
+      - com.centurylinklabs.watchtower.enable=true

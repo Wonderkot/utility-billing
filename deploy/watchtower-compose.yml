@@ -1,0 +1,16 @@
+# Отдельный стек в Portainer. Обновляет только контейнеры с label com.centurylinklabs.watchtower.enable=true.
+# containrrr/watchtower архивирован в декабре 2025 — используем поддерживаемый форк.
+services:
+  watchtower:
+    image: nickfedor/watchtower:latest
+    container_name: watchtower
+    restart: unless-stopped
+    environment:
+      TZ: Europe/Samara
+      WATCHTOWER_LABEL_ENABLE: "true"
+      WATCHTOWER_CLEANUP: "true"
+      WATCHTOWER_POLL_INTERVAL: "3600"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      # Нужно только если образ на GHCR приватный: после `docker login ghcr.io` на хосте.
+      # - /root/.docker/config.json:/config.json:ro

@@ -1,0 +1,11 @@
+.git
+.github
+tests
+deploy
+.env
+*.json
+*.pdf
+*.PDF
+*.eml
+__pycache__
+.pytest_cache

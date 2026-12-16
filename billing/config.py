@@ -47,7 +47,7 @@ class Config:
         return Config(
             imap_host=env.get("IMAP_HOST", "imap.yandex.ru"),
             imap_port=int(env.get("IMAP_PORT", "993")),
-            imap_folders=tuple(f.strip() for f in env.get("IMAP_FOLDERS", "INBOX").split(",") if f.strip()),
+            imap_folders=tuple(f.strip() for f in env.get("IMAP_FOLDERS", "billing").split(",") if f.strip()),
             smtp_host=env.get("SMTP_HOST", "smtp.yandex.ru"),
             smtp_port=int(env.get("SMTP_PORT", "465")),
             mail_user=env["MAIL_USER"],

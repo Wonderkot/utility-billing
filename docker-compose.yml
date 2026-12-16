@@ -9,7 +9,7 @@ services:
       CRON_SCHEDULE: ${CRON_SCHEDULE:-0 9 15 * *}
       IMAP_HOST: ${IMAP_HOST:-imap.yandex.ru}
       IMAP_PORT: ${IMAP_PORT:-993}
-      IMAP_FOLDERS: ${IMAP_FOLDERS:-INBOX}
+      IMAP_FOLDERS: ${IMAP_FOLDERS:-billing}
       SMTP_HOST: ${SMTP_HOST:-smtp.yandex.ru}
       SMTP_PORT: ${SMTP_PORT:-465}
       MAIL_USER: ${MAIL_USER}

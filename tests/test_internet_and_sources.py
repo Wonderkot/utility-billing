@@ -49,14 +49,27 @@ def test_shouldPickLatestBillForPeriod():
 
 
 def test_shouldIgnoreForeignSenderAndAttachment():
-    pdf = FakePdf({"bill": bill_text("2026-09")})
+    text = bill_text("2026-09")
+    foreign_text = text.replace(f"Лиц./счет: {ACCOUNT}", "Лиц./счет: 999999999")
+    pdf = FakePdf({"bill": text, "foreign": foreign_text})
     items = [
         make_bill_item("bill", dt("2026-10-05"), sender="fake@example.com"),
-        make_bill_item("bill", dt("2026-10-05"), filename="20261001_999.PDF"),
+        make_bill_item("foreign", dt("2026-10-05"), filename="any-name.PDF"),
     ]
 
     with pytest.raises(SourceError, match="не найдена"):
         find_utility_bill(items, InvoiceWindow(Month(2026, 10)), UK, ACCOUNT, pdf)
+
+
+def test_shouldAcceptBillWithArbitraryPdfFilename():
+    pdf = FakePdf({"bill": bill_text("2026-09")})
+    items = [
+        make_bill_item("bill", dt("2026-10-05"), filename="202609_100000001.PDF"),
+    ]
+
+    bill = find_utility_bill(items, InvoiceWindow(Month(2026, 10)), UK, ACCOUNT, pdf)
+
+    assert bill.header.period == Month(2026, 9)
 
 
 def test_shouldReportOtherPeriodsWhenBillMissing():

@@ -1,7 +1,6 @@
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from decimal import Decimal
-import re
 
 from billing.internet_receipt import parse_internet_receipt
 from billing.mail_item import MailItem, sender_matches
@@ -28,15 +27,12 @@ def find_utility_bill(
     pdf_to_text: Callable[[bytes], str],
 ) -> UtilityBill:
     """Самая поздняя платёжка за период window.bill_period по нужному лицевому счёту."""
-    filename_pattern = re.compile(rf"^\d{{8}}_{re.escape(account)}\.pdf$", re.IGNORECASE)
     candidates = []
     other_periods = set()
     for item in items:
         if not sender_matches(item.sender, senders):
             continue
-        for filename, payload in item.pdf_attachments():
-            if filename_pattern.match(filename) is None:
-                continue
+        for _, payload in item.pdf_attachments():
             text = pdf_to_text(payload)
             header = parse_header(text)
             if header.account != account:
